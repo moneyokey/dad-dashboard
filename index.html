@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>최홍필 님 대시보드</title>
+  <style>
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --fill-hover: rgb(255 255 255 / .14);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #60A5FA;
+      --good: #34D399;
+      --amber: #FBBF24;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not(.force-dark) {
+        --ground: #F6F7F9;
+        --card: #FFFFFF;
+        --fill: #F3F4F6;
+        --fill-hover: #E5E7EB;
+        --text: #111214;
+        --quiet: #5C626B;
+        --faint: #8A9099;
+        --key: #111214;
+        --on-key: #FFFFFF;
+        --accent: #2563EB;
+        --good: #059669;
+        --amber: #D97706;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .who {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .who span {
+      color: var(--quiet);
+      font-weight: 500;
+      font-size: 16px;
+      margin-left: 8px;
+    }
+    .mode-btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      padding: 12px 18px;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease-out, background 120ms ease-out;
+    }
+    .mode-btn:active { transform: scale(.97); }
+
+    .hero {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .clock-block { min-width: 0; }
+    .date-line {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--quiet);
+      margin-bottom: 6px;
+    }
+    .time-line {
+      font-family: 'JetBrains Mono', Pretendard, monospace;
+      font-size: clamp(54px, 9vw, 96px);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+    }
+    .sec-line {
+      font-size: clamp(24px, 3.5vw, 36px);
+      color: var(--quiet);
+      margin-left: 8px;
+      font-weight: 600;
+    }
+    .weather-pill {
+      background: var(--fill);
+      border-radius: 18px;
+      padding: 18px 22px;
+      min-width: 240px;
+    }
+    .weather-loc {
+      font-size: 14px;
+      color: var(--quiet);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .weather-main {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .weather-sub {
+      font-size: 15px;
+      color: var(--quiet);
+      margin-top: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgb(52 211 153 / .16);
+      color: var(--good);
+      margin-left: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--fill);
+      color: var(--text);
+      border-radius: 16px;
+      min-height: 60px;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: 700;
+      transition: transform 120ms ease-out;
+    }
+    .link-btn.primary {
+      background: var(--key);
+      color: var(--on-key);
+    }
+    .link-btn:active { transform: scale(.97); }
+
+    .item {
+      background: var(--fill);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .item-head {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .item-desc {
+      font-size: 15px;
+      color: var(--quiet);
+      line-height: 1.5;
+    }
+
+    /* StandBy / Clock-only mode */
+    body.standby .grid,
+    body.standby .who span { display: none; }
+    body.standby .wrap {
+      min-height: calc(100dvh - 48px);
+      align-content: center;
+    }
+    body.standby .hero {
+      padding: 44px 36px;
+      justify-content: center;
+      text-align: center;
+    }
+    body.standby .time-line {
+      font-size: clamp(72px, 15vw, 140px);
+    }
+  </style>
+</head>
+<body class="force-dark">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="who">최홍필 님 화면 <span>아들 현제 세팅</span></div>
+      <button class="mode-btn" id="standbyBtn" type="button">탁상 시계 모드 켜기</button>
+    </div>
+
+    <section class="hero" aria-label="시간과 날씨">
+      <div class="clock-block">
+        <div class="date-line" id="dateText">2026년 12월 20일 일요일</div>
+        <div class="time-line"><span id="hmText">16:25</span><span class="sec-line" id="secText">00</span></div>
+      </div>
+      <div class="weather-pill">
+        <div class="weather-loc">남양주 오남읍</div>
+        <div class="weather-main">-6° ~ 3°C <span class="badge">대기질 좋음</span></div>
+        <div class="weather-sub">내일(월): -6° ~ 3°C · 오후 눈 날림</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-label="바로 열기">
+        <h2 class="card-title">자주 쓰는 화면 바로 열기</h2>
+        <div class="links">
+          <a class="link-btn primary" href="https://chatgpt.com">AI 질문하기 (ChatGPT)</a>
+          <a class="link-btn" href="https://www.youtube.com">유튜브 보기</a>
+          <a class="link-btn" href="https://www.naver.com">네이버 검색</a>
+          <a class="link-btn" href="https://weather.naver.com">날씨 자세히</a>
+        </div>
+      </section>
+
+      <section class="card" aria-label="진행 중인 소식">
+        <h2 class="card-title">현제 &amp; 피클 챙기는 일</h2>
+        <div class="item">
+          <div class="item-head">맞춤 일자리 &amp; 지원금 확인 중</div>
+          <div class="item-desc">남양주·수도권 시설관리, 공원, 운전직 공고와 병원비·지원금 조건을 매일 살펴보고 있어요.</div>
+        </div>
+        <div class="item">
+          <div class="item-head">궁금한 건 휴대폰 피클이나 AI 질문으로!</div>
+          <div class="item-desc">큰 화면에서 AI 질문하기를 누르거나, 휴대폰 피클 앱에 말씀하시면 현제에게 바로 전달돼요.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+    function tick() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const w = days[now.getDay()];
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('dateText').textContent = `${y}년 ${m}월 ${d}일 ${w}`;
+      document.getElementById('hmText').textContent = `${hh}:${mm}`;
+      document.getElementById('secText').textContent = ss;
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const btn = document.getElementById('standbyBtn');
+    btn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('standby');
+      btn.textContent = on ? '전체 화면으로 돌아가기' : '탁상 시계 모드 켜기';
+    });
+  </script>
+</body>
+</html>
