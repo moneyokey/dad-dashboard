@@ -16,8 +16,10 @@ header{position:sticky;top:0;z-index:2;background:var(--g);padding:16px;display:
 .p:focus-within{outline:3px solid #2563EB;outline-offset:3px}
 input{position:absolute;opacity:0;width:1px;height:1px}
 #s{padding:0 16px 12px;font-weight:600;overflow-wrap:anywhere}
-#how{margin:0 16px;background:var(--c);border-radius:20px;padding:20px 24px}
-#how h2{margin:0 0 8px;font-size:22px}
+#how,#ai{margin:0 16px 16px;background:var(--c);border-radius:20px;padding:20px 24px}
+h2{margin:0 0 8px;font-size:22px}
+textarea{width:100%;min-height:180px;border:2px solid var(--f);border-radius:14px;padding:14px;font:20px/1.5 inherit;font-family:inherit;font-size:20px;background:var(--g);color:var(--t)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.row .b{flex:1 1 220px}
 ol{margin:0;padding-left:28px}li{margin:8px 0}
 #v{overflow-x:auto;padding:0 8px}
 #v img{display:block;background:#fff;margin:0 auto 14px;height:auto;max-width:none}
@@ -41,6 +43,20 @@ ol{margin:0;padding-left:28px}li{margin:8px 0}
   <p>파일은 이 아이패드 안에서만 열리고 밖으로 보내지 않아요.</p>
 </section>
 <main id="v"></main>
+<section id="ai">
+  <h2>말로 고치기 (챗GPT)</h2>
+  <ol>
+    <li>「챗GPT 열기」를 누르고 + 단추로 한글 파일을 올리세요.</li>
+    <li>마이크를 누르고 말하세요. 예: 「날짜를 1월 5일로 고치고 전체 글을 다시 써 줘」</li>
+    <li>나온 글을 복사해서 아래 칸에 붙여 넣으세요.</li>
+    <li>「한글 파일로 만들기」를 누르세요.</li>
+  </ol>
+  <div class="row"><a class="b" href="https://chatgpt.com" target="_blank" rel="noopener">챗GPT 열기</a></div>
+  <textarea id="x" aria-label="한글 파일로 만들 글" placeholder="여기에 글을 붙여 넣으세요"></textarea>
+  <div class="row"><button class="b p" id="mk" type="button">한글 파일로 만들기</button></div>
+  <div id="r" role="status"></div>
+  <p>새 파일에는 글만 들어가요. 표와 모양까지 그대로 두려면 「한글 파일 고치기」를 쓰세요. 챗GPT에 올린 파일은 챗GPT 회사로 보내져요.</p>
+</section>
 <script type="module">
 const $=i=>document.getElementById(i),B='https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.3/';
 let ctx,last='',doc,urls=[],io,w=100;
@@ -64,6 +80,17 @@ $('f').onchange=async e=>{
     size();$('how').hidden=true;$('z').hidden=false;say(file.name+' · '+n+'쪽');
   }catch(err){console.error(err);doc=null;$('how').hidden=false;$('z').hidden=true;say('이 파일은 열지 못했어요. 한글 파일(hwp, hwpx)이 맞는지 봐 주세요.')}
   e.target.value='';
+};
+$('mk').onclick=async()=>{
+  const text=$('x').value.replace(/\r\n?/g,'\n').trim(),out=t=>$('r').textContent=t;if(!text)return out('먼저 글을 붙여 넣으세요.');
+  out('만드는 중이에요.');let d;
+  try{const m=await ready;d=m.HwpDocument.createEmpty();d.createBlankDocument();
+    const L=text.split('\n');L.forEach((l,i)=>{const s=l.replace(/\t/g,'    ');if(s)d.insertText(0,i,0,s);if(i<L.length-1)d.splitParagraph(0,i,[...s].length)});
+    const n=new Date(),p=k=>String(k).padStart(2,'0'),a=document.createElement('a');
+    a.download='새문서_'+(n.getMonth()+1)+'월'+n.getDate()+'일_'+p(n.getHours())+p(n.getMinutes())+'.hwp';
+    a.href=URL.createObjectURL(new Blob([d.exportHwp()],{type:'application/octet-stream'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    out('만들었어요: '+a.download+' (「파일」 앱의 「다운로드」에 있어요)');
+  }catch(e){console.error(e);out('파일을 만들지 못했어요. 글을 조금 줄여서 다시 해 보세요.')}finally{d?.free()}
 };
 </script>
 </body>
