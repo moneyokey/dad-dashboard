@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>한글 파일 열기</title>
+<style>
+:root{--g:#F6F7F9;--c:#fff;--t:#111214;--q:#4b5159;--k:#111214;--ok:#fff;--f:#E9EBEF}
+@media (prefers-color-scheme:dark){:root{--g:#101114;--c:#1B1D22;--t:#F4F5F7;--q:#C3C7D0;--k:#F4F5F7;--ok:#111214;--f:#2A2D34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--g);color:var(--t);font:20px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all;padding-bottom:40px}
+header{position:sticky;top:0;z-index:2;background:var(--g);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.b{appearance:none;border:0;border-radius:16px;min-height:60px;padding:12px 22px;font-family:inherit;font-size:21px;font-weight:700;line-height:1.2;background:var(--f);color:var(--t);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.p{background:var(--k);color:var(--ok);flex:1 1 260px}
+.p:focus-within{outline:3px solid #2563EB;outline-offset:3px}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#s{padding:0 16px 12px;font-weight:600;overflow-wrap:anywhere}
+#how{margin:0 16px;background:var(--c);border-radius:20px;padding:20px 24px}
+#how h2{margin:0 0 8px;font-size:22px}
+ol{margin:0;padding-left:28px}li{margin:8px 0}
+#v{overflow-x:auto;padding:0 8px}
+#v img{display:block;background:#fff;margin:0 auto 14px;height:auto;max-width:none}
+.z[hidden]{display:none}.z{display:flex;gap:12px}
+</style>
+</head>
+<body>
+<header>
+  <a class="b" href="./">← 처음</a>
+  <label class="b p">한글 파일 고르기<input id="f" type="file"></label>
+  <div class="z" id="z" hidden><button class="b" id="m" type="button">작게</button><button class="b" id="l" type="button">크게</button></div>
+</header>
+<div id="s" role="status">준비하고 있어요. 처음에는 1분쯤 걸릴 수 있어요.</div>
+<section id="how">
+  <h2>네이버 메일로 받은 파일 여는 법</h2>
+  <ol>
+    <li>메일에서 첨부파일 옆의 저장(다운로드) 단추를 누르세요.</li>
+    <li>이 화면으로 돌아와 위의 「한글 파일 고르기」를 누르세요.</li>
+    <li>「파일 선택」을 누르고 「다운로드」에서 그 파일을 누르세요.</li>
+  </ol>
+  <p>파일은 이 아이패드 안에서만 열리고 밖으로 보내지 않아요.</p>
+</section>
+<main id="v"></main>
+<script type="module">
+const $=i=>document.getElementById(i),B='https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.3/';
+let ctx,last='',doc,urls=[],io,w=100;
+globalThis.measureTextWidth=(f,t)=>{ctx??=document.createElement('canvas').getContext('2d');if(f!==last){ctx.font=f;last=f}return ctx.measureText(t).width};
+const say=t=>$('s').textContent=t;
+const ready=(async()=>{const m=await import(B+'rhwp.js');await m.default({module_or_path:B+'rhwp_bg.wasm'});return m})();
+ready.then(()=>{if(!$('f').files.length)say('준비됐어요. 「한글 파일 고르기」를 누르세요.')},e=>{console.error(e);say('이 아이패드에서는 이 화면이 안 열려요. 처음 화면에서 「한글 앱 받기」를 눌러 주세요.')});
+const size=()=>{for(const i of $('v').children)i.style.width=w+'%'};
+$('l').onclick=()=>{w=Math.min(300,w+25);size()};$('m').onclick=()=>{w=Math.max(50,w-25);size()};
+$('f').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  say('여는 중이에요: '+file.name);
+  let m;try{m=await ready}catch{return}
+  io?.disconnect();urls.forEach(URL.revokeObjectURL);urls=[];$('v').replaceChildren();doc?.free();doc=null;
+  try{
+    doc=new m.HwpDocument(new Uint8Array(await file.arrayBuffer()));
+    const n=doc.pageCount();
+    io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);
+      try{const u=URL.createObjectURL(new Blob([doc.renderPageSvg(+x.target.dataset.i)],{type:'image/svg+xml'}));urls.push(u);x.target.style.aspectRatio='';x.target.src=u}catch(err){console.error(err);x.target.alt=(+x.target.dataset.i+1)+'쪽을 보여 주지 못했어요.'}}},{rootMargin:'800px'});
+    for(let i=0;i<n;i++){const g=new Image();g.dataset.i=i;g.alt=(i+1)+'쪽';g.style.aspectRatio='210/297';$('v').append(g);io.observe(g)}
+    size();$('how').hidden=true;$('z').hidden=false;say(file.name+' · '+n+'쪽');
+  }catch(err){console.error(err);doc=null;$('how').hidden=false;$('z').hidden=true;say('이 파일은 열지 못했어요. 한글 파일(hwp, hwpx)이 맞는지 봐 주세요.')}
+  e.target.value='';
+};
+</script>
+</body>
+</html>
